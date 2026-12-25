@@ -1,0 +1,203 @@
+{
+  "validation_start": "2025-03-01T00:00:00.000000+00:00",
+  "validation_end": "2025-06-01T00:00:00.000000+00:00",
+  "winner": {
+    "alpha": 2.0,
+    "epsilon": 0.01,
+    "prior_strength": 10.0,
+    "validation_brier": 0.20726531556615863,
+    "n": 83
+  },
+  "candidates": [
+    {
+      "alpha": 0.5,
+      "epsilon": 0.01,
+      "prior_strength": 10.0,
+      "validation_brier": 0.20806209614907767,
+      "n": 83
+    },
+    {
+      "alpha": 0.5,
+      "epsilon": 0.01,
+      "prior_strength": 20.0,
+      "validation_brier": 0.20809076033158688,
+      "n": 83
+    },
+    {
+      "alpha": 0.5,
+      "epsilon": 0.01,
+      "prior_strength": 50.0,
+      "validation_brier": 0.20814979188796176,
+      "n": 83
+    },
+    {
+      "alpha": 0.5,
+      "epsilon": 0.02,
+      "prior_strength": 10.0,
+      "validation_brier": 0.20807366321663565,
+      "n": 83
+    },
+    {
+      "alpha": 0.5,
+      "epsilon": 0.02,
+      "prior_strength": 20.0,
+      "validation_brier": 0.20810108172200276,
+      "n": 83
+    },
+    {
+      "alpha": 0.5,
+      "epsilon": 0.02,
+      "prior_strength": 50.0,
+      "validation_brier": 0.20815764083513633,
+      "n": 83
+    },
+    {
+      "alpha": 0.5,
+      "epsilon": 0.05,
+      "prior_strength": 10.0,
+      "validation_brier": 0.20810341578142544,
+      "n": 83
+    },
+    {
+      "alpha": 0.5,
+      "epsilon": 0.05,
+      "prior_strength": 20.0,
+      "validation_brier": 0.20812767110836927,
+      "n": 83
+    },
+    {
+      "alpha": 0.5,
+      "epsilon": 0.05,
+      "prior_strength": 50.0,
+      "validation_brier": 0.20817791657888535,
+      "n": 83
+    },
+    {
+      "alpha": 1.0,
+      "epsilon": 0.01,
+      "prior_strength": 10.0,
+      "validation_brier": 0.20778400705899008,
+      "n": 83
+    },
+    {
+      "alpha": 1.0,
+      "epsilon": 0.01,
+      "prior_strength": 20.0,
+      "validation_brier": 0.20783958668122499,
+      "n": 83
+    },
+    {
+      "alpha": 1.0,
+      "epsilon": 0.01,
+      "prior_strength": 50.0,
+      "validation_brier": 0.20795402713534483,
+      "n": 83
+    },
+    {
+      "alpha": 1.0,
+      "epsilon": 0.02,
+      "prior_strength": 10.0,
+      "validation_brier": 0.2078061803216909,
+      "n": 83
+    },
+    {
+      "alpha": 1.0,
+      "epsilon": 0.02,
+      "prior_strength": 20.0,
+      "validation_brier": 0.2078594138463622,
+      "n": 83
+    },
+    {
+      "alpha": 1.0,
+      "epsilon": 0.02,
+      "prior_strength": 50.0,
+      "validation_brier": 0.20796920069449332,
+      "n": 83
+    },
+    {
+      "alpha": 1.0,
+      "epsilon": 0.05,
+      "prior_strength": 10.0,
+      "validation_brier": 0.2078633985625056,
+      "n": 83
+    },
+    {
+      "alpha": 1.0,
+      "epsilon": 0.05,
+      "prior_strength": 20.0,
+      "validation_brier": 0.20791064632257056,
+      "n": 83
+    },
+    {
+      "alpha": 1.0,
+      "epsilon": 0.05,
+      "prior_strength": 50.0,
+      "validation_brier": 0.20800849505044147,
+      "n": 83
+    },
+    {
+      "alpha": 2.0,
+      "epsilon": 0.01,
+      "prior_strength": 10.0,
+      "validation_brier": 0.20726531556615863,
+      "n": 83
+    },
+    {
+      "alpha": 2.0,
+      "epsilon": 0.01,
+      "prior_strength": 20.0,
+      "validation_brier": 0.20736917929062615,
+      "n": 83
+    },
+    {
+      "alpha": 2.0,
+      "epsilon": 0.01,
+      "prior_strength": 50.0,
+      "validation_brier": 0.20758324452987523,
+      "n": 83
+    },
+    {
+      "alpha": 2.0,
+      "epsilon": 0.02,
+      "prior_strength": 10.0,
+      "validation_brier": 0.20730570209398477,
+      "n": 83
+    },
+    {
+      "alpha": 2.0,
+      "epsilon": 0.02,
+      "prior_strength": 20.0,
+      "validation_brier": 0.20740550317695428,
+      "n": 83
+    },
+    {
+      "alpha": 2.0,
+      "epsilon": 0.02,
+      "prior_strength": 50.0,
+      "validation_brier": 0.20761147682877207,
+      "n": 83
+    },
+    {
+      "alpha": 2.0,
+      "epsilon": 0.05,
+      "prior_strength": 10.0,
+      "validation_brier": 0.2074107548350693,
+      "n": 83
+    },
+    {
+      "alpha": 2.0,
+      "epsilon": 0.05,
+      "prior_strength": 20.0,
+      "validation_brier": 0.20750004447484438,
+      "n": 83
+    },
+    {
+      "alpha": 2.0,
+      "epsilon": 0.05,
+      "prior_strength": 50.0,
+      "validation_brier": 0.20768500140811125,
+      "n": 83
+    }
+  ],
+  "warning": "Freeze these parameters before collecting/evaluating a later test period; this is validation performance."
+}
