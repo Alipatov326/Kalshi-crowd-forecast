@@ -1,0 +1,30 @@
+# Secrets and local environments
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+.streamlit/secrets.toml
+
+# Python and tooling
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.ruff_cache/
+.pytest_cache/
+.coverage
+.DS_Store
+Thumbs.db
+
+# Runtime state, exports and imported forecasts
+*.sqlite*
+*.db
+logs/
+data/*
+!data/example_human_forecasts.csv
+!data/example_records.json
+reports/generated/
+reports/demo/
+reports/validation.json

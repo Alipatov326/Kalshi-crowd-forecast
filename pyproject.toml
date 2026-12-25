@@ -1,0 +1,11 @@
+[build-system]
+requires = ["setuptools>=75,<83"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "crowd-forecast"
+version = "0.1.0"
+description = "Auditable Brier-weighted binary forecasting research bot"
+requires-python = ">=3.11,<3.13"
+dependencies = ["numpy>=1.26,<3", "pandas>=2.2,<3", "PyYAML>=6.0,<7", "httpx>=0.27,<0.29", "python-dotenv>=1.0,<2", "streamlit>=1.49,<2", "plotly>=5.24,<7"]
+[tool.setuptools.packages.find]
+include = ["src*"]

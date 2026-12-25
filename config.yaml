@@ -1,0 +1,51 @@
+database: data/live.sqlite
+mode: ai
+weighting:
+  epsilon: 0.02
+  alpha: 1.0
+  prior_brier: 0.25
+  prior_strength: 20
+  min_history: 20
+  min_forecasters: 3
+  max_weight: null
+  half_life_days: null
+  rolling_days: null
+  category_specific: false
+  horizon_specific: false
+  transformation: inverse
+  matched_history: false
+evaluation:
+  cutoff_lead_hours: 0
+  max_staleness_hours: 168
+  bootstrap_samples: 2000
+  bootstrap_block_size: 1
+  seed: 42
+llm:
+  base_url: https://openrouter.ai/api/v1
+  key_env: OPENROUTER_API_KEY
+  model: null
+  max_tokens: 1500
+  temperature: 0.4
+  # Conservative reservation per request, INCLUDING any search/tool fees.
+  # Set this using your chosen provider's current pricing, and cap spend at provider too.
+  reserve_per_call_usd: 0.50
+  daily_budget_usd: 5.0
+  timeout_seconds: 90
+  # Optional OpenRouter native search. Off until you choose a compatible model.
+  web_search: false
+metaculus:
+  request_interval_seconds: 2
+  timeout_seconds: 30
+  # Verified against official resources on 2026-11-24; update for new seasons.
+  tournaments:
+    minibench: minibench
+    futureeval: fall-futureeval-2026
+    testing: bot-testing-area
+  submission_model: C
+agents:
+  - {id: statistical, version: '1', role: 'Use historical frequencies, base rates and a clearly justified reference class.'}
+  - {id: quantitative, version: '1', role: 'Use relevant numerical evidence, economic data and explicit numerical assumptions.'}
+  - {id: news, version: '1', role: 'Analyze recent developments. If no current research is available, acknowledge that limitation.'}
+  - {id: domain, version: '1', role: 'Use domain knowledge, causal mechanisms and the exact resolution criteria.'}
+  - {id: market, version: '1', role: 'Evaluate supplied verified market snapshots, check settlement equivalence and justify any deviation. Abstain without a verified match.'}
+  - {id: contrarian, version: '1', role: 'Evaluate plausible alternative explanations and overlooked scenarios without reflexively opposing the base rate.'}
