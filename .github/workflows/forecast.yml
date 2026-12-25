@@ -1,0 +1,39 @@
+name: Forecast on durable runner
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/20 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: forecasting-durable-state
+  cancel-in-progress: false
+jobs:
+  forecast:
+    # Add a trusted self-hosted runner labelled forecasting. NEVER run untrusted PR code here.
+    if: vars.ENABLE_FORECAST_SCHEDULE == 'true'
+    runs-on: [self-hosted, forecasting]
+    env:
+      BOT_STATE_DIR: ${{ vars.BOT_STATE_DIR }}
+      METACULUS_TOKEN: ${{ secrets.METACULUS_TOKEN }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      LLM_MODEL: ${{ vars.LLM_MODEL }}
+      BOT_TOURNAMENT: ${{ vars.BOT_TOURNAMENT }}
+      LIVE_SUBMIT: ${{ vars.LIVE_SUBMIT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - name: Update outcomes and forecast
+        shell: bash
+        run: |
+          args=(--name "${BOT_TOURNAMENT:-minibench}" --limit 10)
+          if [ "$LIVE_SUBMIT" = "true" ]; then args+=(--submit); fi
+          python scripts/scheduled_run.py "${args[@]}"
+      - name: Durable backup
+        if: always()
+        shell: bash
+        run: |
+          python scripts/backup.py "$BOT_STATE_DIR/live.sqlite" "$BOT_STATE_DIR/backup.sqlite"
