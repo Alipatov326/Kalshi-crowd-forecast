@@ -1,0 +1,14 @@
+{
+  "id": "example-2",
+  "as_of": "2026-01-10T15:00:00Z",
+  "panel": {"base@1": 0.25, "research@1": 0.39, "market@1": 0.34},
+  "history": [
+    {
+      "id": "example-1",
+      "as_of": "2026-01-05T12:00:00Z",
+      "panel": {"base@1": 0.58, "research@1": 0.61, "market@1": 0.63},
+      "outcome": 1,
+      "known_at": "2026-01-08T18:00:00Z"
+    }
+  ]
+}

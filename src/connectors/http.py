@@ -39,7 +39,7 @@ class HttpClient:
                 time.sleep(min(max(delay, 0), 60))
                 continue
             r.raise_for_status()
-            return r.json()
+            return r.json() if r.content else None
         raise RuntimeError("HTTP retry exhausted")
 
     def close(self):

@@ -1,10 +1,26 @@
 # Crowd Forecast
 
-**Does giving more weight to historically accurate forecasters improve a crowd prediction?** This Python project compares three ways to combine binary forecasts. It replays each question in chronological order, using only outcomes available at the time.
+A Python bot for binary prediction competitions. **Model F learns when to reverse a forecaster** by testing its predictions on later outcomes. It can also adjust confidence without reversing a signal or fall back to the regularized crowd forecast.
 
-[Results](reports/DEMO_RESULTS.md) · [Research methods](reports/RESEARCH_REPORT.md) · [Setup and CLI](docs/USAGE.md) · [Validation](reports/VALIDATION.md)
+[Contrarian study](reports/CONTRARIAN.md) · [Competition setup](docs/USAGE.md#adaptive-competition-bot) · [Model code](src/signed.py) · [Tests](tests/)
 
-## Findings from 240 simulated events
+## Did it beat the crowd?
+
+On **1,110 historical Polymarket contracts**, the price alone scored 0.193093 Brier. Model F scored 0.193412 with the price and eight AI forecasts, and 0.211844 with AI forecasts alone. Flipping the entire AI average scored 0.394128. Lower is better. **We found no reliable advantage over the market.**
+
+In a simulation with one consistently reversed source, F scored 0.182160 versus 0.255606 for the average. It lost to an already well-informed crowd in another simulation. [Full results, intervals and limitations](reports/CONTRARIAN.md) include a separate check on 1,367 football matches.
+
+## Try the competition bot offline
+
+After [installation](#reproduce-the-experiment), send a [JSON panel](examples/competition.json) through standard input. No API keys are needed.
+
+```bash
+python -m src.competition < examples/competition.json
+```
+
+The bot returns a probability and the reason for its choice. The small example uses the fallback because it has only one resolved event. The [tournament runner](src/tournament/runner.py) can also generate a panel and submit binary Metaculus forecasts when explicitly enabled. No real-money orders are implemented.
+
+## Original baseline study on 240 simulated events
 
 Both weighting methods slightly reduced the average Brier score. **The evidence is inconclusive.** Both 95% confidence intervals include zero, so this run is consistent with a small improvement or a small loss. Lower scores are better.
 
@@ -23,8 +39,8 @@ Six simulated forecasters share a common source of error and differ in accuracy.
 Use Python 3.11 or 3.12 in a virtual environment. The demo runs locally without API keys. The [setup guide](docs/USAGE.md) includes Windows PowerShell instructions.
 
 ```bash
-git clone https://github.com/Alipatov326/crowd-forecast.git
-cd crowd-forecast
+git clone https://github.com/Alipatov326/Kalshi-crowd-forecast.git
+cd Kalshi-crowd-forecast
 python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
 python main.py demo

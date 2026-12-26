@@ -1,6 +1,12 @@
 # Validation record
 
-## Repository reproduction on 2026-12-25
+## Adaptive bot v0.2.0 on 2026-12-25
+
+All 51 tests passed under Linux and Python 3.12.16. The new cases cover reversal, late resolutions, validation isolation, version changes, missing forecasts, optimizer failure, agent-specific models, HTTP 204 and mocked submission. The dashboard rendered all four Brier metrics in Streamlit AppTest. The offline JSON example ran without credentials.
+
+The original demo checks passed. Both new [study](CONTRARIAN.md) JSON outputs reproduced byte for byte using the cached data, NumPy 2.3.5, pandas 2.2.3, SciPy 1.17.0, PyArrow 25.0.1 and a single OpenBLAS thread. Live paid generation, submissions and trading were outside this test.
+
+## Original repository reproduction on 2026-12-25
 
 All 40 tests passed on Linux with Python 3.12.16. A clean synthetic replay reproduced every field in the [original metrics](reference/metrics.json) except the run timestamp. The [verification script](../scripts/verify_demo.py) checks the published scores and paired intervals. Live services were outside this run.
 

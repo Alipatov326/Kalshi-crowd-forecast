@@ -75,7 +75,33 @@ python main.py forecast --question-id QUESTION_ID --post-id POST_ID --dry-run
 
 Use actual numeric IDs in place of the uppercase labels. Dry-run generates and saves forecasts but never posts predictions or comments. **An AI dry-run can still incur LLM charges.** Test on the bot testing area before competition use. Do not use open competition questions for an inspect-output, manually-adjust, rerun development loop; see the linked rules in the research report.
 
-`discover` enumerates open binary posts for the configured official tournament slugs. An empty list is normal between question releases. It does not automatically choose a new seasonal tournament: update the `futureeval` slug in `config.yaml` from the official resources when seasons change. Current defaults were verified on 2026-11-24.
+`discover` enumerates open binary posts for the configured official tournament slugs. An empty list is normal between question releases. It does not automatically choose a new seasonal tournament: update the `futureeval` slug in `config.yaml` from the official resources when seasons change. Current defaults were verified on 2026-12-25.
+
+## Adaptive competition bot
+
+### Offline JSON
+
+Run `python -m src.competition < examples/competition.json` from Bash, or `Get-Content -Raw examples/competition.json | python -m src.competition` from PowerShell. In Python, call `src.competition.predict(request)`. Each request is self-contained and runs in memory.
+
+- Supply a unique `id`, timezone-aware `as_of`, and `panel` of at least three probabilities keyed by `name@version`. A permitted market quote can be one input if the event definition matches. Keep the direction consistent with YES.
+- Include earlier snapshots in `history` with the same fields plus `outcome` (0 or 1) and `known_at`. Each event must have one snapshot with forecasts available at that time. The bot ignores outcomes still unknown at the target time. The caller supplies the history on every request.
+- Read `probability` from stdout. The `diagnostics` object explains the selection and whether coefficients act on probabilities or log odds. The example returns about 0.32679. Change version IDs whenever the source changes.
+- The adapter accepts forecasts supplied by a competition runner. Use the Metaculus path below to generate AI predictions. No account writes or trading occur in offline mode.
+
+### Metaculus
+
+Configure the account and budget below, then use the testing area. AI generation can incur provider charges even during a dry run.
+
+```bash
+python main.py update-resolutions
+python main.py tournament --name testing --model F --limit 1 --dry-run
+```
+
+Use `--model F` to override one tournament run or set `metaculus.submission_model` to `F` in `config.yaml` for the scheduled runner. Dry runs include the proposed explanation. Live submission requires `--submit` and AI mode. The `futureeval` alias points to `spring-futureeval-2027`. Verify the current [resources](https://www.metaculus.com/notebooks/38928/bot-tournament-resources-page/) and [rules](https://www.metaculus.com/notebooks/28751/futureeval-competition-rules/) before entering. Official scoring differs from the local metrics.
+
+An agent can specify its own `model` in `config.yaml` to override `LLM_MODEL` with another provider model ID. This changes its version hash. All agents share the configured account and budget. The market agent abstains without verified evidence. The tournament runner does not fetch a community forecast or automatically add the price used in the historical study.
+
+F starts with C. The defaults require at least 80 earlier matched events for fitting and 40 later ones for validation. Delayed outcomes, missing forecasts and version changes can increase the required history. Keep the SQLite database between runs. The `signed` section sets minimum counts, ridge penalty and validation margin. Weight caps and time decay apply to the arithmetic baselines. The logistic fits use unweighted complete events from the eligible history. See the [selection rule and results](../reports/CONTRARIAN.md).
 
 ## Bot account and keys
 
@@ -108,7 +134,7 @@ The optional `llm.web_search: true` uses OpenRouter's native web plugin and requ
 | C | Same transformation using shrinkage-adjusted Brier | Prior at zero history, gradual shrinkage thereafter |
 | D | Individual forecasters and historically selected best agent | Best-agent benchmark abstains until an agent reaches `min_history` |
 
-Defaults: epsilon .02, alpha 1, prior .25, prior strength 20, minimum history 20, minimum available identities 3. Lower Brier is better. Model C is selected for live submission. Missing or failed forecasts are excluded and weights renormalized. No forecasts are fabricated. The minimum counts distinct identities; it does not certify independence.
+Defaults: epsilon .02, alpha 1, prior .25, prior strength 20, minimum history 20, minimum available identities 3. Lower Brier is better. Model C remains the default for live submission. Missing or failed forecasts are excluded and weights renormalized. No forecasts are fabricated. The minimum counts distinct identities; it does not certify independence.
 
 Advanced switches in `weighting` support weight caps, exponential transformations, rolling windows, decay, category/horizon subsets and histories matched across eligible forecasters. They are off by default. A weight cap must be feasible for the available panel, otherwise aggregation fails instead of quietly changing it. `evaluation.cluster_bootstrap: true` enables cluster resampling; `bootstrap_block_size` greater than 1 enables circular time-block resampling when clustering is off.
 
@@ -139,7 +165,7 @@ Question cutoffs and criteria cannot silently change in an existing ID. If Metac
 
 A single eligible prediction per identity/event is selected strictly before `scheduled_close_time - cutoff_lead_hours`. By default that is the scheduled close, with a seven-day maximum age. Updates never add independent historical observations. Live scores use only resolutions observed before the forecast time; retrospective inputs must supply true availability dates. HTTP resolution monitoring timestamps the first local observation conservatively, rather than backdating access.
 
-Reports contain mean Brier, clipped log loss, fixed-.5-reference Brier skill, ten-bin calibration error/curves, threshold accuracy, coverage, category/horizon breakdowns, individual results, matched-question results, error correlations and overlap counts. A/B/C are evaluated on the same events and available panels. Coverage excludes wholly unobserved events; it is not tournament-wide coverage. Best-agent comparisons use their common event subset and past-only selection. Forecast-error correlations are descriptive; shared outcome noise can create correlation even without copied reasoning.
+Reports contain mean Brier, clipped log loss, fixed-.5-reference Brier skill, ten-bin calibration error/curves, threshold accuracy, coverage, category/horizon breakdowns, individual results, matched-question results, error correlations and overlap counts. A/B/C/F and the reversal of A are evaluated on the same events and available panels. Coverage excludes wholly unobserved events; it is not tournament-wide coverage. Best-agent comparisons use their common event subset and past-only selection. Forecast-error correlations are descriptive; shared outcome noise can create correlation even without copied reasoning.
 
 `optimize` searches alpha, epsilon and prior strength on a declared chronological validation interval using only outcomes known by its end. It writes results but never changes config. Freeze the chosen settings before evaluating a later test interval. There is no random train/test split. Changing the cutoff, panel design, or candidate grid after seeing test results is still overfitting. The bundled demo is a functional demonstration, not an untouched empirical test set.
 

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """CLI: all tournament runs default to dry-run; no implicit remote writes."""
 
 import argparse
@@ -49,6 +48,11 @@ def parser():
     s.add_argument("--dry-run", action="store_true", default=True)
     s = sub.add_parser("tournament")
     s.add_argument("--name", default="testing")
+    s.add_argument(
+        "--model",
+        choices=["A", "B", "C", "F"],
+        help="Override tournament aggregation model",
+    )
     s.add_argument("--limit", type=int, default=3)
     g = s.add_mutually_exclusive_group()
     g.add_argument("--dry-run", action="store_true")
@@ -64,6 +68,8 @@ def parser():
 def main(argv=None):
     args = parser().parse_args(argv)
     c = load_config(args.config)
+    if args.command == "tournament" and args.model:
+        c["metaculus"]["submission_model"] = args.model
     if args.db:
         c["database"] = args.db
     if args.mode:
@@ -175,7 +181,7 @@ def main(argv=None):
                     for post in api.posts(slug, limit=args.limit):
                         try:
                             out.append(forecast_post(db, api, post, c, args.submit))
-                        except Exception as exc:
+                        except Exception as exc:  # noqa: BLE001 - isolate failures per question
                             out.append(
                                 {
                                     "post_id": post.get("id"),
@@ -194,7 +200,7 @@ def main(argv=None):
             return 1
         return 0
     except Exception as exc:
-        logging.exception("Command failed: %s", args.command)
+        logging.getLogger(__name__).exception("Command failed: %s", args.command)
         print(f"{type(exc).__name__}: {exc}", file=sys.stderr)
         return 1
     finally:

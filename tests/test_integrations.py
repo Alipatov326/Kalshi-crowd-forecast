@@ -2,7 +2,7 @@ import json
 import os
 import tempfile
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from unittest.mock import Mock, patch
 
@@ -19,7 +19,7 @@ from src.tournament.runner import submit_result
 
 
 def example_post():
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     return {
         "id": 12,
         "title": "Example",
@@ -57,6 +57,14 @@ class ApiTests(unittest.TestCase):
         )
         with self.assertRaises(httpx.HTTPStatusError):
             h.request("GET", "x")
+        h.close()
+
+    def test_no_content_success(self):
+        h = HttpClient(
+            "https://example.test",
+            transport=httpx.MockTransport(lambda _: httpx.Response(204)),
+        )
+        self.assertIsNone(h.request("POST", "x"))
         h.close()
 
     def test_post_never_retried(self):
@@ -164,6 +172,30 @@ class SubmissionTests(unittest.TestCase):
         self.api.comment.assert_not_called()
         self.assertEqual(self.db.rows("SELECT * FROM tournament_submissions"), [])
 
+    def test_signed_dry_run(self):
+        self.c["metaculus"]["submission_model"] = "F"
+        self.result["aggregates"]["F"] = {
+            **self.result["aggregates"]["C"],
+            "diagnostics": {
+                "route": "signed",
+                "scale": "logit",
+                "intercept": 0.2,
+                "matched": 120,
+                "n_fit": 80,
+                "n_validation": 40,
+                "reason": "test",
+            },
+        }
+        dry = submit_result(self.db, self.api, self.q, self.result, self.c)
+        self.assertIn("intercept 0.2000", dry["explanation"])
+        self.api.submit.assert_not_called()
+        self.assertEqual(
+            submit_result(self.db, self.api, self.q, self.result, self.c, True)[
+                "status"
+            ],
+            "submitted",
+        )
+
     def test_live_and_duplicate(self):
         r = submit_result(self.db, self.api, self.q, self.result, self.c, True)
         self.assertEqual(r["status"], "submitted")
@@ -250,6 +282,12 @@ class SubmissionTests(unittest.TestCase):
             forecasts3, _ = run_panel(self.db, self.q, self.c)
             self.assertEqual(len(forecasts3), 5)
             self.assertNotEqual(forecasts[0].version, forecasts3[0].version)
+            self.c["llm"]["daily_budget_usd"] = 20
+            self.c["agents"][0]["model"] = "override"
+            forecasts4, _ = run_panel(self.db, self.q, self.c)
+            self.assertEqual(len(forecasts4), 1)
+            self.assertEqual(payloads[-1]["model"], "override")
+            self.assertNotEqual(forecasts3[0].version, forecasts4[0].version)
 
 
 if __name__ == "__main__":

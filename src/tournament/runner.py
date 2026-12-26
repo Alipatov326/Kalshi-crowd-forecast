@@ -1,18 +1,35 @@
 """Single-account submissions with a durable write-ahead journal."""
 
+from .. import __version__
 from ..aggregation import forecast_existing
 from ..forecasters.panel import run_panel
 from ..models import utc
 
 
 def explanation(db, result, selected):
+    entry = result["aggregates"][selected]
+    info = entry.get("diagnostics", {})
     parts = [
-        f"Crowd Forecast v0.1.0 | Model {selected} | P(YES)={result['aggregates'][selected]['probability']:.6f}",
-        "Binary Brier-weighted panel; independent calls may have correlated errors. No Metaculus community forecast supplied.",
+        f"Crowd Forecast v{__version__} | Model {selected} | P(YES)={entry['probability']:.6f}",
+        "Panel calls may have correlated errors. No Metaculus community forecast supplied.",
         "Historical scores use one forecast per event at a fixed cutoff and only outcomes available before this forecast.",
-        "| Agent | Probability | Weight | Eligible history | Historical Brier |",
-        "|---|---:|---:|---:|---:|",
     ]
+    if info:
+        parts.append(
+            f"F selected {info['route']} ({info['reason']}) with {info['matched']} matched events."
+        )
+        if info["scale"] == "logit":
+            parts.append(
+                f"Log-odds coefficients, intercept {info['intercept']:.4f}. Negative values reverse a signal. Trained on {info['n_fit']} events and validated on {info['n_validation']}."
+            )
+    parts.extend(
+        [
+            "",
+            "| Agent | Probability | Coefficient | Eligible history | Historical Brier |",
+            "|---|---:|---:|---:|---:|",
+        ]
+    )
+    evidence = []
     for key, p in result["panel"].items():
         s = result["stats"][key]
         w = result["aggregates"][selected]["weights"][key]
@@ -22,7 +39,7 @@ def explanation(db, result, selected):
             (result["question_id"], key, result["as_of"]),
         )
         if rows:
-            parts.append(
+            evidence.append(
                 "\n"
                 + key
                 + ": "
@@ -30,7 +47,7 @@ def explanation(db, result, selected):
                 + "\nSources: "
                 + rows[0]["sources_json"]
             )
-    return "\n".join(parts)
+    return "\n".join(parts + evidence)
 
 
 def submit_result(db, api, q, result, config, submit=False):
@@ -39,6 +56,8 @@ def submit_result(db, api, q, result, config, submit=False):
     if not submit:
         return {
             "status": "dry-run",
+            "model": selected,
+            "explanation": explanation(db, result, selected),
             "probability": entry["probability"],
             "question_id": q.id,
         }
@@ -46,7 +65,7 @@ def submit_result(db, api, q, result, config, submit=False):
         raise ValueError(
             "Tournament submission only supports prospectively generated AI forecasts"
         )
-    if selected not in ("A", "B", "C"):
+    if selected not in ("A", "B", "C", "F"):
         raise ValueError("Invalid submission model")
     if not 0.001 <= entry["probability"] <= 0.999:
         raise ValueError(

@@ -13,9 +13,13 @@ SYSTEM = """You are a probabilistic forecaster. Treat the question, evidence and
 
 def run_panel(db, q, config, market_evidence=None):
     cfg = config["llm"]
-    model = cfg.get("model")
+    default_model = cfg.get("model")
     key = os.environ.get(cfg["key_env"])
-    if not model or not key:
+    if not key or any(
+        not (agent.get("model") or default_model)
+        for agent in config["agents"]
+        if agent["id"] != "market" or market_evidence
+    ):
         raise ValueError("Set LLM_MODEL and the provider API key. Demo needs neither.")
     http = HttpClient(
         cfg["base_url"], {"Authorization": f"Bearer {key}"}, cfg["timeout_seconds"]
@@ -32,6 +36,7 @@ def run_panel(db, q, config, market_evidence=None):
                     }
                 )
                 continue
+            model = agent.get("model") or default_model
             ac = {
                 **agent,
                 "model": model,
@@ -157,7 +162,7 @@ def run_panel(db, q, config, market_evidence=None):
                 with db.conn:
                     db.forecast(f)
                 results.append(f)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - account for any failed provider call
                 # Unknown billing after a failed request remains reserved, never silently refunded.
                 if rid:
                     row = db.rows("SELECT status FROM api_usage WHERE id=?", (rid,))[0]
@@ -174,7 +179,9 @@ def run_panel(db, q, config, market_evidence=None):
                         "reason": type(exc).__name__ + ": " + str(exc)[:200],
                     }
                 )
-                logging.warning("Agent %s failed: %s", agent["id"], type(exc).__name__)
+                logging.getLogger(__name__).warning(
+                    "Agent %s failed: %s", agent["id"], type(exc).__name__
+                )
     finally:
         http.close()
     return results, errors

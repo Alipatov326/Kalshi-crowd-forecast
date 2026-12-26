@@ -1,0 +1,373 @@
+{
+  "revision": "da455cd2b82cc0f43b03e72a181076d072dc58a1",
+  "models": [
+    "openai/gpt-5.2",
+    "openai/gpt-5.5",
+    "openrouter/deepseek/deepseek-v3.2",
+    "openrouter/deepseek/deepseek-v4-pro",
+    "openrouter/moonshotai/kimi-k2.5",
+    "openrouter/moonshotai/kimi-k2.6",
+    "openrouter/openai/gpt-oss-120b",
+    "openrouter/z-ai/glm-5.1"
+  ],
+  "counts": {
+    "source": 3619,
+    "complete": 3602,
+    "screened": 1855,
+    "first_event_day": 1677
+  },
+  "blind": {
+    "events": 1110,
+    "clusters": 951,
+    "routes": {
+      "C": 1110
+    },
+    "scores": {
+      "A": {
+        "log_loss": 0.6163194819702424,
+        "brier": 0.21190846252252254
+      },
+      "inverse": {
+        "log_loss": 1.0865887997119457,
+        "brier": 0.39412819225225226
+      },
+      "C": {
+        "log_loss": 0.6161515843695313,
+        "brier": 0.21184386475117528
+      },
+      "no_flip": {
+        "log_loss": 0.6161515843695313,
+        "brier": 0.21184386475117528
+      },
+      "F": {
+        "log_loss": 0.6161515843695313,
+        "brier": 0.21184386475117528
+      },
+      "market": {
+        "log_loss": 0.5666335316808083,
+        "brier": 0.19309302207207207
+      }
+    },
+    "paired_brier": {
+      "F-A": {
+        "difference": -6.459777134725106e-05,
+        "ci95": [
+          -0.00010655579133282944,
+          -2.0927152692680045e-05
+        ]
+      },
+      "F-C": {
+        "difference": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "F-no_flip": {
+        "difference": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "F-market": {
+        "difference": 0.018750842679103197,
+        "ci95": [
+          0.009863377426344539,
+          0.02776219219624665
+        ]
+      }
+    },
+    "daily": [
+      {
+        "date": "2026-07-25",
+        "available": 332,
+        "tested": 80,
+        "route": "C",
+        "negative": []
+      },
+      {
+        "date": "2026-07-26",
+        "available": 385,
+        "tested": 68,
+        "route": "C",
+        "negative": []
+      },
+      {
+        "date": "2026-07-27",
+        "available": 453,
+        "tested": 51,
+        "route": "C",
+        "negative": []
+      },
+      {
+        "date": "2026-07-28",
+        "available": 504,
+        "tested": 64,
+        "route": "C",
+        "negative": []
+      },
+      {
+        "date": "2026-07-29",
+        "available": 552,
+        "tested": 64,
+        "route": "C",
+        "negative": []
+      },
+      {
+        "date": "2026-07-30",
+        "available": 611,
+        "tested": 78,
+        "route": "C",
+        "negative": []
+      },
+      {
+        "date": "2026-07-31",
+        "available": 673,
+        "tested": 79,
+        "route": "C",
+        "negative": []
+      },
+      {
+        "date": "2026-08-01",
+        "available": 729,
+        "tested": 65,
+        "route": "C",
+        "negative": []
+      },
+      {
+        "date": "2026-08-02",
+        "available": 807,
+        "tested": 64,
+        "route": "C",
+        "negative": []
+      },
+      {
+        "date": "2026-08-03",
+        "available": 925,
+        "tested": 49,
+        "route": "C",
+        "negative": []
+      },
+      {
+        "date": "2026-08-04",
+        "available": 1003,
+        "tested": 78,
+        "route": "C",
+        "negative": []
+      },
+      {
+        "date": "2026-08-05",
+        "available": 1045,
+        "tested": 81,
+        "route": "C",
+        "negative": []
+      },
+      {
+        "date": "2026-08-06",
+        "available": 1091,
+        "tested": 87,
+        "route": "C",
+        "negative": []
+      },
+      {
+        "date": "2026-08-07",
+        "available": 1145,
+        "tested": 67,
+        "route": "C",
+        "negative": []
+      },
+      {
+        "date": "2026-08-08",
+        "available": 1201,
+        "tested": 67,
+        "route": "C",
+        "negative": []
+      },
+      {
+        "date": "2026-08-09",
+        "available": 1330,
+        "tested": 68,
+        "route": "C",
+        "negative": []
+      }
+    ]
+  },
+  "including_market": {
+    "events": 1110,
+    "clusters": 951,
+    "routes": {
+      "positive": 1110
+    },
+    "scores": {
+      "A": {
+        "log_loss": 0.6005135853694993,
+        "brier": 0.20722943565343122
+      },
+      "inverse": {
+        "log_loss": 1.076132109559531,
+        "brier": 0.394887213431209
+      },
+      "C": {
+        "log_loss": 0.5989953305713706,
+        "brier": 0.20666912805834975
+      },
+      "no_flip": {
+        "log_loss": 0.5685630835634881,
+        "brier": 0.19341247415582916
+      },
+      "F": {
+        "log_loss": 0.5685630835634881,
+        "brier": 0.19341247415582916
+      },
+      "market": {
+        "log_loss": 0.5666335316808083,
+        "brier": 0.19309302207207207
+      }
+    },
+    "paired_brier": {
+      "F-A": {
+        "difference": -0.013816961497602058,
+        "ci95": [
+          -0.020003169292170993,
+          -0.0075656496022868695
+        ]
+      },
+      "F-C": {
+        "difference": -0.01325665390252061,
+        "ci95": [
+          -0.01932822916145974,
+          -0.007144744997015938
+        ]
+      },
+      "F-no_flip": {
+        "difference": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "F-market": {
+        "difference": 0.0003194520837570776,
+        "ci95": [
+          -0.002177636650431558,
+          0.0028050879632592085
+        ]
+      }
+    },
+    "daily": [
+      {
+        "date": "2026-07-25",
+        "available": 332,
+        "tested": 80,
+        "route": "positive",
+        "negative": []
+      },
+      {
+        "date": "2026-07-26",
+        "available": 385,
+        "tested": 68,
+        "route": "positive",
+        "negative": []
+      },
+      {
+        "date": "2026-07-27",
+        "available": 453,
+        "tested": 51,
+        "route": "positive",
+        "negative": []
+      },
+      {
+        "date": "2026-07-28",
+        "available": 504,
+        "tested": 64,
+        "route": "positive",
+        "negative": []
+      },
+      {
+        "date": "2026-07-29",
+        "available": 552,
+        "tested": 64,
+        "route": "positive",
+        "negative": []
+      },
+      {
+        "date": "2026-07-30",
+        "available": 611,
+        "tested": 78,
+        "route": "positive",
+        "negative": []
+      },
+      {
+        "date": "2026-07-31",
+        "available": 673,
+        "tested": 79,
+        "route": "positive",
+        "negative": []
+      },
+      {
+        "date": "2026-08-01",
+        "available": 729,
+        "tested": 65,
+        "route": "positive",
+        "negative": []
+      },
+      {
+        "date": "2026-08-02",
+        "available": 807,
+        "tested": 64,
+        "route": "positive",
+        "negative": []
+      },
+      {
+        "date": "2026-08-03",
+        "available": 925,
+        "tested": 49,
+        "route": "positive",
+        "negative": []
+      },
+      {
+        "date": "2026-08-04",
+        "available": 1003,
+        "tested": 78,
+        "route": "positive",
+        "negative": []
+      },
+      {
+        "date": "2026-08-05",
+        "available": 1045,
+        "tested": 81,
+        "route": "positive",
+        "negative": []
+      },
+      {
+        "date": "2026-08-06",
+        "available": 1091,
+        "tested": 87,
+        "route": "positive",
+        "negative": []
+      },
+      {
+        "date": "2026-08-07",
+        "available": 1145,
+        "tested": 67,
+        "route": "positive",
+        "negative": []
+      },
+      {
+        "date": "2026-08-08",
+        "available": 1201,
+        "tested": 67,
+        "route": "positive",
+        "negative": []
+      },
+      {
+        "date": "2026-08-09",
+        "available": 1330,
+        "tested": 68,
+        "route": "positive",
+        "negative": []
+      }
+    ]
+  }
+}

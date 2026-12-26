@@ -70,18 +70,19 @@ try:
         ]
     )
     with tabs[0]:
-        cols = st.columns(4)
-        for col, m in zip(cols[:3], ["A", "B", "C"]):
+        cols = st.columns(5)
+        for col, m in zip(cols[:4], ["A", "B", "C", "F"]):
             value = report["metrics"].get(m, {}).get("brier")
             col.metric(
                 {
                     "A": "Equal-weight Brier",
                     "B": "Inverse-Brier Brier",
                     "C": "Regularized Brier",
+                    "F": "Adaptive Brier",
                 }[m],
                 f"{value:.4f}" if value is not None else "—",
             )
-        cols[3].metric("Forecast coverage", f"{report['coverage']:.1%}")
+        cols[4].metric("Forecast coverage", f"{report['coverage']:.1%}")
         st.caption(report["coverage_denominator"])
         if not t.empty:
             category = st.selectbox(
@@ -99,13 +100,13 @@ try:
                 "Top metrics and paired intervals cover all events; charts below follow the filters."
             )
             cumulative = pd.DataFrame({"cutoff": view.cutoff})
-            for m in ("A", "B", "C"):
+            for m in ("A", "B", "C", "F"):
                 cumulative[m] = ((view[m] - view.outcome) ** 2).expanding().mean()
             st.plotly_chart(
                 px.line(
                     cumulative,
                     x="cutoff",
-                    y=["A", "B", "C"],
+                    y=["A", "B", "C", "F"],
                     title="Cumulative mean Brier score",
                 ),
                 width="stretch",
@@ -122,7 +123,7 @@ try:
             )
             from src.scoring import metrics
 
-            for m in ("A", "B", "C"):
+            for m in ("A", "B", "C", "F"):
                 cal = metrics(view[m], view.outcome).get("calibration", [])
                 fig.add_trace(
                     go.Scatter(
@@ -185,7 +186,7 @@ try:
             f, selected, as_of, c["evaluation"]["max_staleness_hours"]
         )
         cfg = WeightConfig(**c["weighting"])
-        stats = history_stats(
+        stats, hist = history_stats(
             f,
             r,
             panel,
@@ -195,9 +196,11 @@ try:
             selected,
             q["category"],
             (dt(q["resolve_time"]) - dt(as_of)).total_seconds() / 3600,
+            return_history=True,
         )
         if len(panel) >= cfg.min_forecasters:
-            out = aggregate(panel, stats, cfg)
+            out = aggregate(panel, stats, cfg, hist, c)
+            st.json(out["F"]["diagnostics"])
             st.caption(
                 "Historical replay at " + as_of if not event.empty else "Current panel"
             )
@@ -210,6 +213,7 @@ try:
                             **stats[k],
                             "weight_B": out["B"]["weights"][k],
                             "weight_C": out["C"]["weights"][k],
+                            "coefficient_F": out["F"]["weights"][k],
                         }
                         for k, p in panel.items()
                     ]

@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 
 from .models import dt, utc
+from .signed import SignedConfig, signed_forecast
 from .weighting import weights
 
 
@@ -59,6 +60,7 @@ def history_stats(
     category=None,
     horizon=None,
     prepared=None,
+    return_history=False,
 ):
     as_of = utc(as_of)
     hist = snapshots(f, evaluation) if prepared is None else prepared.copy()
@@ -123,10 +125,10 @@ def history_stats(
             "brier": bs,
             "brier_skill": 1 - bs / 0.25 if n else None,
         }
-    return result
+    return (result, hist) if return_history else result
 
 
-def aggregate(panel, stats, cfg):
+def aggregate(panel, stats, cfg, history=None, config=None):
     if set(panel) != set(stats):
         raise ValueError("Stats must match available panel")
     out = {}
@@ -138,6 +140,17 @@ def aggregate(panel, stats, cfg):
             "concentration": sum(v * v for v in w.values()),
             "effective_panel_size": 1 / sum(v * v for v in w.values()),
         }
+    if history is not None:
+        if config is None:
+            raise ValueError("Supply configuration for historical aggregation")
+        out["F"] = signed_forecast(
+            panel,
+            history,
+            out["C"],
+            cfg,
+            SignedConfig(**config.get("signed", {})),
+            config["evaluation"]["cutoff_lead_hours"],
+        )
     return out
 
 
@@ -156,7 +169,7 @@ def forecast_existing(db, qid, as_of, config):
     if not r[(r.question_id == str(qid)) & (r.known_at <= as_of)].empty:
         raise ValueError("Outcome already known")
     panel = current_panel(f, qid, as_of, config["evaluation"]["max_staleness_hours"])
-    stats = history_stats(
+    stats, hist = history_stats(
         f,
         r,
         panel,
@@ -166,8 +179,9 @@ def forecast_existing(db, qid, as_of, config):
         qid,
         q["category"],
         (dt(q["resolve_time"]) - dt(as_of)).total_seconds() / 3600,
+        return_history=True,
     )
-    out = aggregate(panel, stats, cfg)
+    out = aggregate(panel, stats, cfg, hist, config)
     for m, v in out.items():
         v["id"] = db.save_aggregate(
             str(qid),
@@ -175,7 +189,7 @@ def forecast_existing(db, qid, as_of, config):
             m,
             v["probability"],
             config["mode"],
-            config,
+            {**config, "selection": v["diagnostics"]} if m == "F" else config,
             panel,
             v["weights"],
             stats,

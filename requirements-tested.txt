@@ -1,4 +1,5 @@
 # Direct dependency versions used in Linux / Python 3.12 validation.
+scipy==1.17.0
 numpy==2.3.5
 pandas==2.2.3
 PyYAML==6.0.3

@@ -30,10 +30,17 @@ def paired_interval(differences, clusters=None, block_size=1, samples=2000, seed
             draws.append(float(d[indices].mean()))
     else:
         b = max(1, min(int(block_size), n))
-        for _ in range(samples):
-            starts = rng.integers(0, n, int(np.ceil(n / b)))
-            indices = np.concatenate([(s + np.arange(b)) % n for s in starts])[:n]
-            draws.append(float(d[indices].mean()))
+        if b == 1:
+            chunk = max(1, 1000000 // n)
+            for i in range(0, samples, chunk):
+                draws.extend(
+                    d[rng.integers(0, n, (min(chunk, samples - i), n))].mean(axis=1)
+                )
+        else:
+            for _ in range(samples):
+                starts = rng.integers(0, n, int(np.ceil(n / b)))
+                indices = np.concatenate([(s + np.arange(b)) % n for s in starts])[:n]
+                draws.append(float(d[indices].mean()))
     return {
         "mean_difference": float(d.mean()),
         "ci95": np.quantile(draws, [0.025, 0.975]).tolist(),
@@ -78,7 +85,7 @@ def run_backtest(db, config, as_of=None, save=True):
             continue
         outcome = int(rr.iloc[0].outcome)
         horizon = (dt(q["resolve_time"]) - cut).total_seconds() / 3600
-        stats = history_stats(
+        stats, hist = history_stats(
             f,
             r,
             panel,
@@ -89,8 +96,9 @@ def run_backtest(db, config, as_of=None, save=True):
             q["category"],
             horizon,
             prepared=snap,
+            return_history=True,
         )
-        out = aggregate(panel, stats, cfg)
+        out = aggregate(panel, stats, cfg, hist, config)
         established = [k for k in panel if stats[k]["n"] >= cfg.min_history]
         # The winner is selected ONLY from data available before this cutoff.
         best = (
@@ -106,6 +114,10 @@ def run_backtest(db, config, as_of=None, save=True):
             "horizon": horizon_bucket(horizon),
             "cluster": q["cluster"] or q["id"],
             **{m: v["probability"] for m, v in out.items()},
+            "inverse": 1 - out["A"]["probability"],
+            "route_F": out["F"]["diagnostics"]["route"],
+            "diagnostics_F": json.dumps(out["F"]["diagnostics"], sort_keys=True),
+            "coefficients_F": json.dumps(out["F"]["weights"], sort_keys=True),
             "best_historical": panel[best] if best else None,
             "selected_agent": best,
             "concentration": out["C"]["concentration"],
@@ -140,14 +152,23 @@ def run_backtest(db, config, as_of=None, save=True):
         "matched_individual": {},
     }
     if rows:
-        for m in ("A", "B", "C", "best_historical"):
+        report["routes_F"] = table.route_F.value_counts().to_dict()
+        for m in ("A", "B", "C", "F", "inverse", "best_historical"):
             mask = table[m].notna()
             report["metrics"][m] = metrics(
                 table.loc[mask, m], table.loc[mask, "outcome"]
             )
-        for m in ("B", "C"):
-            delta = (table[m] - table.outcome) ** 2 - (table.A - table.outcome) ** 2
-            report["paired"][f"{m}-A"] = paired_interval(
+        for m, baseline in (
+            ("B", "A"),
+            ("C", "A"),
+            ("F", "A"),
+            ("F", "C"),
+            ("F", "inverse"),
+        ):
+            delta = (table[m] - table.outcome) ** 2 - (
+                table[baseline] - table.outcome
+            ) ** 2
+            report["paired"][f"{m}-{baseline}"] = paired_interval(
                 delta,
                 table.cluster if ev.get("cluster_bootstrap", False) else None,
                 ev["bootstrap_block_size"],
@@ -168,7 +189,7 @@ def run_backtest(db, config, as_of=None, save=True):
         for column in ("category", "horizon"):
             for value, g in table.groupby(column):
                 report[f"by_{column}"][str(value)] = {
-                    m: metrics(g[m], g.outcome) for m in ("A", "B", "C")
+                    m: metrics(g[m], g.outcome) for m in ("A", "B", "C", "F", "inverse")
                 }
         for a, g in ind.groupby("agent"):
             report["individual"][a] = {

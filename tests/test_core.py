@@ -248,16 +248,19 @@ class DatabaseTests(unittest.TestCase):
         self.assertAlmostEqual(s["a@1"]["effective_n"], 0.5)
 
     def test_demo_walk_forward_future_invariance(self):
+        self.c["signed"].update(min_fit=4, min_validation=4)
         create_demo(self.db, n=45)
-        first, t, _ = run_backtest(
+        _, t, _ = run_backtest(
             self.db, self.c, as_of="2025-03-20T00:00:00Z", save=False
         )
         create_demo(self.db, n=65)
-        second, t2, _ = run_backtest(
+        _, t2, _ = run_backtest(
             self.db, self.c, as_of="2025-03-20T00:00:00Z", save=False
         )
         common = t2.set_index("question_id").loc[t.question_id]
-        np.testing.assert_allclose(t[["A", "B", "C"]], common[["A", "B", "C"]])
+        np.testing.assert_allclose(
+            t[["A", "B", "C", "F"]], common[["A", "B", "C", "F"]]
+        )
         self.assertTrue(t.cutoff.is_monotonic_increasing)
         self.assertEqual(len(t), t.question_id.nunique())
         self.assertTrue(t.iloc[0]["selected_agent"] is None)
